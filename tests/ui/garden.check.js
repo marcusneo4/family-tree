@@ -113,6 +113,52 @@ async function check(task, name, fn) {
     }
   }
 
+  // ---------------- Task 2: swaying plants ----------------
+  for (const vp of VIEWPORTS) {
+    const tag = `[${vp.name}]`;
+    const page = await newPage(browser, vp, {});
+    await check(2, `${tag} sprigs drawn`, async () => {
+      const n = await page.evaluate(() => document.querySelectorAll('.sprig').length);
+      const cap = vp.width < 400 ? 6 : 8;
+      if (n < 1 || n > cap) return `count ${n} (cap ${cap})`;
+    });
+    await check(2, `${tag} sprigs stay out of text`, async () => {
+      const sprigs = await boxes(page, '.sprig');
+      const sels = ['.focus-name', '.focus-actions', '.tile', '.topbar .brand', '.tabbar', '.topbar-actions'];
+      for (const sel of sels) {
+        const bs = sel === '.tile' ? (await boxes(page, sel)).slice(0, 1) : await boxes(page, sel);
+        for (const b of bs) for (const sp of sprigs) if (overlaps(sp, b)) return `${sel} hit by sprig ${JSON.stringify(sp)}`;
+      }
+    });
+    await check(2, `${tag} sprigs inert and behind`, async () => {
+      const r = await page.evaluate(() => Array.from(document.querySelectorAll('.sprig')).map(e => getComputedStyle(e).pointerEvents));
+      if (!r.length || r.some(x => x !== 'none')) return `pointer-events ${r}`;
+      const inGarden = await page.evaluate(() => Array.from(document.querySelectorAll('.sprig')).every(e => e.closest('.garden')));
+      if (!inGarden) return 'sprig outside .garden';
+    });
+    await check(2, `${tag} sway vars in range`, async () => {
+      const r = await page.evaluate(() => Array.from(document.querySelectorAll('.sprig')).map(e => { const s = getComputedStyle(e); return [parseFloat(s.getPropertyValue('--sway-dur')), parseFloat(s.getPropertyValue('--sway-deg')), s.animationName]; }));
+      for (const [d, g, n] of r) { if (!(d >= 6 && d <= 10) || !(g >= 1 && g <= 2) || n === 'none') return `bad ${d}s ${g}deg ${n}`; }
+    });
+    await check(2, `${tag} pauses when hidden`, async () => {
+      const before = await page.evaluate(() => document.querySelectorAll('.sprig').length);
+      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => true, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      const hid = await page.evaluate(() => ({ cls: document.querySelector('.garden').classList.contains('is-paused'), st: getComputedStyle(document.querySelector('.sprig')).animationPlayState }));
+      await page.evaluate(() => { Object.defineProperty(document, 'hidden', { get: () => false, configurable: true }); document.dispatchEvent(new Event('visibilitychange')); });
+      const back = await page.evaluate(() => ({ cls: document.querySelector('.garden').classList.contains('is-paused'), n: document.querySelectorAll('.sprig').length }));
+      if (!hid.cls || hid.st !== 'paused') return `hidden state ${JSON.stringify(hid)}`;
+      if (back.cls || back.n !== before) return `resume state ${JSON.stringify(back)} vs ${before}`;
+    });
+    await check(2, `${tag} no console errors`, async () => page.errors.length ? page.errors.join(' | ') : true);
+    await page.context().close();
+    const rm = await newPage(browser, vp, { reducedMotion: 'reduce' });
+    await check(2, `${tag} reduced motion stops sway`, async () => {
+      const r = await rm.evaluate(() => Array.from(document.querySelectorAll('.sprig')).map(e => getComputedStyle(e).animationName));
+      if (!r.length || r.some(x => x !== 'none')) return `animation-name ${r}`;
+    });
+    await rm.context().close();
+  }
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   const byTask = {};
