@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-    <div class="garden" aria-hidden="true"><div class="garden-backdrop"></div><div class="garden-wash"></div><div class="garden-plants" id="gardenPlants"></div></div>
+    <div class="garden" aria-hidden="true"><div class="garden-backdrop"></div><div class="garden-wash"></div><div class="garden-plants" id="gardenPlants"></div><div class="garden-particles" id="gardenParticles"></div></div>
     <a class="skip-link" href="#main">Skip to content</a>
 
     <header class="topbar">
@@ -55,6 +55,7 @@
             <h1 class="sr-only" data-focus-target>Family tree</h1>
             <div class="chips chips-scroll" id="treeChips" role="group" aria-label="Show a branch"></div>
             <div class="tree-stage" id="treeStage" tabindex="0" role="region" aria-label="Family tree. Drag to move, pinch or scroll to zoom. Arrow keys move, plus and minus zoom.">
+                <div class="tree-scenery" aria-hidden="true"></div>
                 <div class="tree-canvas" id="treeCanvas"></div>
                 <p class="t-from" id="treeFrom" hidden></p>
                 <div class="tree-controls">

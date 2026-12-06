@@ -25,6 +25,7 @@
     --sky-bottom: #F3F3E6;
     --b0: #E0612F; --b1: #D99A1F; --b2: #96A52A; --b3: #1F9E78; --b4: #1997A6; --b5: #2D84C8;
     --b6: #5363C9; --b7: #8656BF; --b8: #B84C97; --b9: #D84A68; --b10: #B56B3B; --b11: #4E9E4A;
+    --grass: #98C283;
     --paper-glass: rgba(255, 253, 246, 0.9);
     --wash-centre: rgba(247, 246, 232, 0.72);
     --wash-edge: rgba(247, 246, 232, 0.12);
@@ -45,7 +46,7 @@
     --jade: #2F8660; --jade-text: #7BD3A6; --jade-ink: #C4EED8; --jade-soft: #22382D; --seal: #C9443A; --danger: #FF8A80;
     --bark: #9C7550; --leaf: #5FA25A; --ground: #26341F; --sky-top: #132026; --sky-bottom: #171D17;
     --toast-bg: #E8EDE9; --toast-fg: #141A16; --toast-accent: #2D6E4E; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-    --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55);
+    --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55); --grass: #3A5A33;
     color-scheme: dark;
 }
 
@@ -55,7 +56,7 @@
         --jade: #2F8660; --jade-text: #7BD3A6; --jade-ink: #C4EED8; --jade-soft: #22382D; --seal: #C9443A; --danger: #FF8A80;
         --bark: #9C7550; --leaf: #5FA25A; --ground: #26341F; --sky-top: #132026; --sky-bottom: #171D17;
         --toast-bg: #E8EDE9; --toast-fg: #141A16; --toast-accent: #2D6E4E; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
-        --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55);
+        --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55); --grass: #3A5A33;
         color-scheme: dark;
     }
 }
@@ -306,7 +307,11 @@ ul { padding: 0; list-style: none; }
 .view-tree .chips { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
 .tree-stage {
     position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab;
-    background: linear-gradient(var(--sky-top), var(--sky-bottom) 70%);
+}
+.tree-scenery {
+    position: absolute; inset: 0; pointer-events: none;
+    background-image: var(--tree-image, none), linear-gradient(var(--sky-top), var(--sky-bottom) 70%);
+    background-size: cover, auto; background-position: center bottom, 0 0; background-repeat: no-repeat;
 }
 .tree-stage.is-panning { cursor: grabbing; }
 .tree-stage:focus-visible { outline-offset: -3px; }
@@ -319,6 +324,7 @@ ul { padding: 0; list-style: none; }
 
 .t-svg { position: absolute; left: 0; top: 0; overflow: visible; }
 .t-ground { fill: var(--ground); }
+.t-blade { fill: none; stroke: var(--leaf); stroke-width: 2; stroke-linecap: round; }
 .t-gen {
     position: absolute; left: 16px; padding: 4px 12px; border-radius: 999px; white-space: nowrap;
     background: color-mix(in oklab, var(--card) 80%, transparent); color: var(--stone); font: 600 13px/1.3 var(--serif);
@@ -571,3 +577,19 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
 .garden.is-paused .sprig { animation-play-state: paused; }
 @media (max-height: 500px) { .sprig, .sprig[data-anchor="tl"], .sprig[data-anchor="tr"] { width: 52px; } }
 @media (prefers-reduced-motion: reduce) { .sprig { animation: none; will-change: auto; } }
+
+/* Petals drifting over the garden by day (fireflies by night, see later) */
+.garden-particles { position: absolute; inset: 0; overflow: hidden; }
+.particle {
+    position: absolute; top: 0; left: var(--px, 50%); width: var(--ps, 10px); height: calc(var(--ps, 10px) * 0.62);
+    border-radius: 60% 40% 60% 40%; background: var(--pc, #F0A9B5); opacity: 0; will-change: transform, opacity;
+    animation: petal-drift var(--pd, 16s) linear var(--pdelay, 0s) infinite;
+}
+@keyframes petal-drift {
+    0% { transform: translate3d(0, -6vh, 0) rotate(0deg); opacity: 0; }
+    10% { opacity: 0.75; }
+    90% { opacity: 0.7; }
+    100% { transform: translate3d(28vw, 108vh, 0) rotate(300deg); opacity: 0; }
+}
+.garden.is-paused .particle { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { .particle { display: none; } }

@@ -575,7 +575,13 @@ function drawTreeSvg(layout, scoped) {
 
     // Ground, roots and trunk.
     const gx = root.x;
-    limbs.push(`<path class="t-ground" d="M${gx - 420} ${groundY + 46}C${gx - 250} ${groundY - 8} ${gx + 250} ${groundY - 8} ${gx + 420} ${groundY + 46}Z"/>`);
+    defs.push('<linearGradient id="t-ground-fade" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-opacity="0" style="stop-color:var(--grass)"/><stop offset="0.24" stop-opacity="0.9" style="stop-color:var(--grass)"/><stop offset="0.76" stop-opacity="0.9" style="stop-color:var(--grass)"/><stop offset="1" stop-opacity="0" style="stop-color:var(--grass)"/></linearGradient>');
+    limbs.push(`<path class="t-ground" style="fill:url(#t-ground-fade)" d="M${gx - 420} ${groundY + 46}C${gx - 250} ${groundY - 8} ${gx + 250} ${groundY - 8} ${gx + 420} ${groundY + 46}Z"/>`);
+    const blades = seeded('grass-blades');
+    for (let b = 0; b < 26; b++) {
+        const dx = (b / 25 - 0.5) * 760, yy = groundY + 5.5 + 40.5 * Math.pow(dx / 420, 2), h = 9 + blades() * 9, lean = (blades() - 0.5) * 8;
+        limbs.push(`<path class="t-blade" d="M${(gx + dx).toFixed(1)} ${yy.toFixed(1)}q${(lean / 2).toFixed(1)} ${(-h / 2).toFixed(1)} ${lean.toFixed(1)} ${(-h).toFixed(1)}" style="opacity:${(0.85 - Math.abs(dx) / 560).toFixed(2)}"/>`);
+    }
     [-1, 1].forEach(side => [0.55, 1].forEach(k => {
         limbs.push(`<path d="${limbPath([[gx + side * 6, groundY - 10], [gx + side * 30 * k, groundY + 6], [gx + side * 70 * k, groundY + 10], [gx + side * 120 * k, groundY + 26 * k]], trunkW * 0.42, 3)}" style="fill:${trunkColor}"/>`);
     }));

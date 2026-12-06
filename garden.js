@@ -145,12 +145,44 @@
         });
     }
 
+    /** The wide landscape behind the tree. Quietly does nothing if the file is missing. */
+    function loadTreeScenery() {
+        var img = new window.Image();
+        img.onload = function () { document.documentElement.style.setProperty('--tree-image', 'url("' + GARDEN_IMAGES.tree + '")'); };
+        img.src = GARDEN_IMAGES.tree;
+    }
+
+    var PETAL_TINTS = ['#F0A9B5', '#F6C3A8', '#F7D6DC', '#E88FA0'];
+
+    function reducedMotion() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+
+    function stopParticles() {
+        var host = document.getElementById('gardenParticles');
+        if (host) host.innerHTML = '';
+    }
+
+    /** Fixed count (8): each particle loops, so nothing is added or removed while the page is open. */
+    function startParticles(kind) {
+        var host = document.getElementById('gardenParticles');
+        if (!host) return;
+        stopParticles();
+        if (reducedMotion() || kind !== 'petals') return;
+        var html = '';
+        for (var i = 0; i < 8; i++) {
+            html += '<span class="particle" data-kind="petals" style="--px:' + (6 + i * 12) + '%;--ps:' + (8 + (i % 3) * 3) + 'px;--pd:' + (14 + (i * 7) % 7) +
+                's;--pdelay:-' + (i * 2.3).toFixed(1) + 's;--pc:' + PETAL_TINTS[i % PETAL_TINTS.length] + '"></span>';
+        }
+        host.innerHTML = html;
+    }
+
     function initGarden() {
         renderPlants(document.getElementById('gardenPlants'));
         setGardenPaused(document.hidden);
+        startParticles('petals');
         document.addEventListener('visibilitychange', function () { setGardenPaused(document.hidden); });
         var start = function () {
             loadBackdrop();
+            loadTreeScenery();
             if (window.matchMedia) {
                 var mq = window.matchMedia(PORTRAIT_Q);
                 if (mq.addEventListener) mq.addEventListener('change', loadBackdrop);
@@ -166,6 +198,8 @@
     window.setGardenPaused = setGardenPaused;
     window.GARDEN_IMAGES = GARDEN_IMAGES;
     window.loadBackdrop = loadBackdrop;
+    window.startParticles = startParticles;
+    window.stopParticles = stopParticles;
     window.initGarden = initGarden;
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGarden);
