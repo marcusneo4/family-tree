@@ -194,6 +194,79 @@ async function check(task, name, fn) {
     if (sum > 307200) return `total ${sum}`;
   });
 
+  // ---------------- Task 4: tree landscape, grass, petals ----------------
+  for (const vp of [VIEWPORTS[0], VIEWPORTS[3]]) {
+    const tag = `[${vp.name}]`;
+    const page = await newPage(browser, vp, { url: BASE + '#tree', wait: 1400 });
+    await check(4, `${tag} tree scenery is still`, async () => {
+      const r = await page.evaluate(() => { const sc = document.querySelector('#treeStage > .tree-scenery'); const cv = document.querySelector('#treeCanvas');
+        return { has: !!sc, sibling: !!sc && sc.parentElement === cv.parentElement && !cv.contains(sc), box: sc && JSON.stringify(sc.getBoundingClientRect()) }; });
+      if (!r.has || !r.sibling) return `scenery missing or inside canvas ${JSON.stringify(r)}`;
+      await page.click('#zoomInBtn'); await page.click('#zoomInBtn'); await page.waitForTimeout(500);
+      const after = await page.evaluate(() => JSON.stringify(document.querySelector('.tree-scenery').getBoundingClientRect()));
+      if (after !== r.box) return `scenery moved ${r.box} -> ${after}`;
+    });
+    await check(4, `${tag} grass fades out`, async () => {
+      const r = await page.evaluate(() => { const g = document.querySelector('.t-ground'); const grad = document.querySelector('#t-ground-fade');
+        const stops = grad ? Array.from(grad.querySelectorAll('stop')).map(x => x.getAttribute('stop-opacity')) : [];
+        return { fill: g ? getComputedStyle(g).fill : '', stops }; });
+      if (!r.fill.includes('t-ground-fade')) return `fill ${r.fill}`;
+      if (r.stops.length < 2 || r.stops[0] !== '0' || r.stops[r.stops.length - 1] !== '0') return `stops ${r.stops}`;
+    });
+    await check(4, `${tag} petals by day`, async () => {
+      const n = await page.evaluate(() => document.querySelectorAll('.particle[data-kind="petals"]').length);
+      if (n < 1 || n > 10) return `petal count ${n}`;
+      if (vp.mobile) { await page.waitForTimeout(20000); const m = await page.evaluate(() => document.querySelectorAll('.particle').length); if (m !== n) return `count drifted ${n} -> ${m}`; }
+    });
+    await page.context().close();
+    const rm = await newPage(browser, vp, { url: BASE + '#tree', reducedMotion: 'reduce', wait: 900 });
+    await check(4, `${tag} no petals when reduced motion`, async () => {
+      const n = await rm.evaluate(() => document.querySelectorAll('.particle').length);
+      if (n !== 0) return `particles ${n}`;
+    });
+    await rm.context().close();
+  }
+
+  // ---------------- Task 5: night garden ----------------
+  {
+    const vp = VIEWPORTS[0];
+    const kinds = p => p.evaluate(() => { const a = Array.from(document.querySelectorAll('.particle')); return { total: a.length, petals: a.filter(e => e.dataset.kind === 'petals').length, fireflies: a.filter(e => e.dataset.kind === 'fireflies').length }; });
+    const setTheme = async (p, t) => { await p.click('#menuBtn'); await p.click(`[data-theme-set="${t}"]`); await p.keyboard.press('Escape'); await p.waitForTimeout(300); };
+    await check(5, 'night swaps particles', async () => {
+      const page = await newPage(browser, vp, { theme: 'light' });
+      try {
+        const out = [];
+        for (const t of ['dark', 'light', 'dark', 'light']) {
+          await setTheme(page, t); const k = await kinds(page); out.push(`${t}:${k.petals}p/${k.fireflies}f`);
+          if (k.total > 10) return `too many ${k.total}`;
+          if (t === 'dark' && !(k.fireflies >= 1 && k.petals === 0)) return out.join(' ');
+          if (t === 'light' && !(k.petals >= 1 && k.fireflies === 0)) return out.join(' ');
+        }
+      } finally { await page.context().close(); }
+    });
+    await check(5, 'auto follows the phone', async () => {
+      const page = await newPage(browser, vp, { theme: 'auto', colorScheme: 'dark' });
+      try {
+        let k = await kinds(page); if (!(k.fireflies >= 1 && k.petals === 0)) return `dark: ${JSON.stringify(k)}`;
+        await page.emulateMedia({ colorScheme: 'light' }); await page.waitForTimeout(400);
+        k = await kinds(page); if (!(k.petals >= 1 && k.fireflies === 0 && k.total <= 10)) return `light: ${JSON.stringify(k)}`;
+      } finally { await page.context().close(); }
+    });
+    await check(5, 'night garden is dimmed', async () => {
+      const page = await newPage(browser, vp, { theme: 'dark', url: BASE + '#tree' });
+      try {
+        const r = await page.evaluate(() => ({ b: getComputedStyle(document.querySelector('.garden-backdrop')).filter, t: getComputedStyle(document.querySelector('.tree-scenery')).filter }));
+        if (!/brightness/.test(r.b) || !/brightness/.test(r.t)) return JSON.stringify(r);
+      } finally { await page.context().close(); }
+    });
+    for (const sel of ['.focus-name', '.tile-sub', '.group-title', '.brand-name']) {
+      await check(5, `night contrast AA ${sel}`, async () => {
+        const page = await newPage(browser, vp, { theme: 'dark' });
+        try { const c = await contrast(page, sel); if (c.missing) return 'missing'; if (c.ratio < 4.5) return c.ratio.toFixed(2); } finally { await page.context().close(); }
+      });
+    }
+  }
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   const byTask = {};

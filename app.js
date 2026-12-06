@@ -44,6 +44,7 @@ function applyTheme() {
     const dark = theme === 'dark' || (theme === 'auto' && window.matchMedia('(prefers-color-scheme: dark)').matches);
     const meta = $('meta[name="theme-color"]');
     if (meta) meta.content = dark ? '#141A16' : '#F2F4EC';
+    if (typeof gardenThemeChanged === 'function') gardenThemeChanged(dark);
 }
 
 /* ---------- Icons (inline, so the app works offline) ---------- */

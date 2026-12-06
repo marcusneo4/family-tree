@@ -166,8 +166,15 @@
         var host = document.getElementById('gardenParticles');
         if (!host) return;
         stopParticles();
-        if (reducedMotion() || kind !== 'petals') return;
+        if (reducedMotion() || (kind !== 'petals' && kind !== 'fireflies')) return;
         var html = '';
+        if (kind === 'fireflies') {
+            for (var f = 0; f < 8; f++) {
+                html += '<span class="particle" data-kind="fireflies" style="--px:' + (8 + (f * 37) % 84) + '%;--py:' + (16 + (f * 23) % 70) + '%;--pd:' + (3 + (f * 5) % 4) + 's;--pdelay:-' + (f * 1.3).toFixed(1) + 's"></span>';
+            }
+            host.innerHTML = html;
+            return;
+        }
         for (var i = 0; i < 8; i++) {
             html += '<span class="particle" data-kind="petals" style="--px:' + (6 + i * 12) + '%;--ps:' + (8 + (i % 3) * 3) + 'px;--pd:' + (14 + (i * 7) % 7) +
                 's;--pdelay:-' + (i * 2.3).toFixed(1) + 's;--pc:' + PETAL_TINTS[i % PETAL_TINTS.length] + '"></span>';
@@ -175,10 +182,29 @@
         host.innerHTML = html;
     }
 
+    function gardenIsDark() {
+        var t = document.documentElement.dataset.theme;
+        return t === 'dark' || (t !== 'light' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+    }
+
+    var lastDark = null;
+    /** Petals by day, fireflies by night. Safe to call as often as you like: it only swaps when the answer changes. */
+    function gardenThemeChanged(isDark) {
+        isDark = !!isDark;
+        if (lastDark === isDark && document.querySelector('#gardenParticles .particle')) return;
+        lastDark = isDark;
+        startParticles(isDark ? 'fireflies' : 'petals');
+    }
+
     function initGarden() {
         renderPlants(document.getElementById('gardenPlants'));
         setGardenPaused(document.hidden);
-        startParticles('petals');
+        gardenThemeChanged(gardenIsDark());
+        if (window.matchMedia) {
+            var dq = window.matchMedia('(prefers-color-scheme: dark)');
+            var onScheme = function () { if (document.documentElement.dataset.theme === 'auto') gardenThemeChanged(gardenIsDark()); };
+            if (dq.addEventListener) dq.addEventListener('change', onScheme); else if (dq.addListener) dq.addListener(onScheme);
+        }
         document.addEventListener('visibilitychange', function () { setGardenPaused(document.hidden); });
         var start = function () {
             loadBackdrop();
@@ -198,6 +224,7 @@
     window.setGardenPaused = setGardenPaused;
     window.GARDEN_IMAGES = GARDEN_IMAGES;
     window.loadBackdrop = loadBackdrop;
+    window.gardenThemeChanged = gardenThemeChanged;
     window.startParticles = startParticles;
     window.stopParticles = stopParticles;
     window.initGarden = initGarden;

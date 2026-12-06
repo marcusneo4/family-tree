@@ -593,3 +593,18 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
 }
 .garden.is-paused .particle { animation-play-state: paused; }
 @media (prefers-reduced-motion: reduce) { .particle { display: none; } }
+
+/* Night garden: the same painting, dimmed and moonlit; fireflies instead of petals */
+:root[data-theme="dark"] .garden-backdrop, :root[data-theme="dark"] .tree-scenery { filter: brightness(0.45) saturate(0.7) hue-rotate(-12deg); }
+@media (prefers-color-scheme: dark) {
+    :root[data-theme="auto"] .garden-backdrop, :root[data-theme="auto"] .tree-scenery { filter: brightness(0.45) saturate(0.7) hue-rotate(-12deg); }
+}
+.particle[data-kind="fireflies"] {
+    top: var(--py, 50%); width: 5px; height: 5px; border-radius: 50%; background: #FFE79A;
+    box-shadow: 0 0 8px 3px rgba(255, 226, 130, 0.65); animation: firefly var(--pd, 4s) ease-in-out var(--pdelay, 0s) infinite alternate;
+}
+@keyframes firefly {
+    0% { transform: translate3d(0, 0, 0); opacity: 0; }
+    50% { opacity: 1; }
+    100% { transform: translate3d(26px, -18px, 0); opacity: 0.1; }
+}
