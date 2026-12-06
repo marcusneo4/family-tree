@@ -538,7 +538,7 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
     background-image: var(--garden-image, none); background-size: cover; background-position: center bottom;
     opacity: 0; transition: opacity 0.8s ease;
 }
-.garden-backdrop.has-painting { opacity: 1; }
+.garden.has-painting .garden-backdrop { opacity: 1; }
 .garden-wash {
     position: absolute; inset: 0;
     background: radial-gradient(ellipse 90% 70% at 50% 45%, var(--wash-centre) 0%, var(--wash-centre) 38%, var(--wash-edge) 100%);

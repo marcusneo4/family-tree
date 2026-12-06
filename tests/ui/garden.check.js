@@ -1,6 +1,9 @@
 // Garden theme checks. Run: NODE_PATH=$(npm root -g) node garden.check.js [maxTask]
 // Serves nothing itself: expects the app on http://localhost:8765/ (python3 -m http.server 8765 in the app folder).
 const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const APP_DIR = process.env.APP_DIR || path.resolve(__dirname, '..', '..');
 
 const MAX_TASK = parseInt(process.argv[2] || '9', 10);
 const BASE = process.env.BASE || 'http://localhost:8765/index.html';
@@ -22,7 +25,7 @@ async function newPage(browser, vp, opts = {}) {
   const page = await ctx.newPage();
   page.errors = [];
   page.on('pageerror', e => page.errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') page.errors.push(m.text()); });
+  page.on('console', m => { if (m.type() === 'error' && !(opts.block && /\/garden\//.test(m.location().url || ''))) page.errors.push(m.text()); });
   if (opts.block) await page.route(opts.block, r => r.fulfill({ status: 404, body: '' }));
   const settings = Object.assign({ meId: 244, theme: opts.theme || 'light', photosV2: true, showPhotos: true }, opts.settings || {});
   await page.addInitScript(s => { try { localStorage.setItem('familyTreeSettings', JSON.stringify(s)); } catch (e) {} }, settings);
@@ -158,6 +161,38 @@ async function check(task, name, fn) {
     });
     await rm.context().close();
   }
+
+  // ---------------- Task 3: painted backdrops ----------------
+  {
+    const vp = VIEWPORTS[0];
+    const page = await newPage(browser, vp, { block: '**/garden/**', wait: 1200 });
+    await check(3, 'no painting, no errors', async () => {
+      const r = await page.evaluate(() => { const g = document.querySelector('.garden'); const w = document.querySelector('.garden-wash');
+        return { painted: g.classList.contains('has-painting'), wash: getComputedStyle(w).backgroundImage !== 'none' && w.getBoundingClientRect().width > 0, plants: document.querySelectorAll('.sprig').length }; });
+      if (r.painted) return 'has-painting set with 404 files';
+      if (!r.wash || r.plants < 1) return `wash/plants missing ${JSON.stringify(r)}`;
+      if (page.errors.length) return page.errors.join(' | ');
+    });
+    await page.context().close();
+  }
+  const haveArt = ['backdrop-portrait.webp', 'backdrop-landscape.webp', 'tree-landscape.webp'].every(f => fs.existsSync(path.join(APP_DIR, 'garden', f)));
+  for (const [vp, want] of [[VIEWPORTS[0], 'backdrop-portrait.webp'], [VIEWPORTS[3], 'backdrop-landscape.webp']]) {
+    await check(3, `[${vp.name}] painting appears (${want})`, async () => {
+      if (!haveArt) { console.log('NOTE: art files missing, painting check skipped'); return; }
+      const page = await newPage(browser, vp, { wait: 100 });
+      try {
+        await page.waitForFunction(() => document.querySelector('.garden.has-painting'), null, { timeout: 3000 });
+        const v = await page.evaluate(() => getComputedStyle(document.querySelector('.garden')).getPropertyValue('--garden-image'));
+        if (!v.includes(want)) return `--garden-image ${v}`;
+      } finally { await page.context().close(); }
+    });
+  }
+  await check(3, 'size budget', async () => {
+    const dir = path.join(APP_DIR, 'garden'); if (!fs.existsSync(dir)) return;
+    const files = fs.readdirSync(dir).filter(f => f.endsWith('.webp')); let sum = 0;
+    for (const f of files) { const n = fs.statSync(path.join(dir, f)).size; sum += n; if (n > 92160) return `${f} ${n} bytes`; }
+    if (sum > 307200) return `total ${sum}`;
+  });
 
   await browser.close();
   const failed = results.filter(r => !r.ok);

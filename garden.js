@@ -125,15 +125,47 @@
         if (g) g.classList.toggle('is-paused', !!paused);
     }
 
+    var GARDEN_IMAGES = { portrait: 'garden/backdrop-portrait.webp', landscape: 'garden/backdrop-landscape.webp', tree: 'garden/tree-landscape.webp' };
+    var PORTRAIT_Q = '(orientation: portrait) and (max-width: 899px)';
+
+    /** Preloads the painting that fits this screen. Resolves true once it is showing, false (quietly) if it cannot load. */
+    function loadBackdrop() {
+        return new Promise(function (resolve) {
+            var g = document.querySelector('.garden');
+            if (!g || !window.Image) { resolve(false); return; }
+            var url = window.matchMedia && window.matchMedia(PORTRAIT_Q).matches ? GARDEN_IMAGES.portrait : GARDEN_IMAGES.landscape;
+            var img = new window.Image();
+            img.onload = function () {
+                g.style.setProperty('--garden-image', 'url("' + url + '")');
+                g.classList.add('has-painting');
+                resolve(true);
+            };
+            img.onerror = function () { resolve(false); };
+            img.src = url;
+        });
+    }
+
     function initGarden() {
         renderPlants(document.getElementById('gardenPlants'));
         setGardenPaused(document.hidden);
         document.addEventListener('visibilitychange', function () { setGardenPaused(document.hidden); });
+        var start = function () {
+            loadBackdrop();
+            if (window.matchMedia) {
+                var mq = window.matchMedia(PORTRAIT_Q);
+                if (mq.addEventListener) mq.addEventListener('change', loadBackdrop);
+                else if (mq.addListener) mq.addListener(loadBackdrop);
+            }
+        };
+        if (document.readyState === 'complete') start();
+        else window.addEventListener('load', start);
     }
 
     window.GARDEN_SPRIGS = GARDEN_SPRIGS;
     window.renderPlants = renderPlants;
     window.setGardenPaused = setGardenPaused;
+    window.GARDEN_IMAGES = GARDEN_IMAGES;
+    window.loadBackdrop = loadBackdrop;
     window.initGarden = initGarden;
 
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initGarden);
