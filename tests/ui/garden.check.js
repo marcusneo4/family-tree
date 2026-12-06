@@ -267,6 +267,33 @@ async function check(task, name, fn) {
     }
   }
 
+  // ---------------- Task 6: sheet sprig, offline list ----------------
+  for (const theme of ['light', 'dark']) {
+    for (const vp of [VIEWPORTS[0], VIEWPORTS[3]]) {
+      const tag = `[${vp.name}/${theme}]`;
+      const page = await newPage(browser, vp, { theme });
+      await page.getByRole('button', { name: 'Open profile' }).first().click().catch(() => {});
+      await page.waitForTimeout(500);
+      await check(6, `${tag} sheet has a sprig`, async () => {
+        const r = await page.evaluate(() => { const q = s => { const e = document.querySelector(s); if (!e) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; };
+          return { sprig: q('.sheet-head .sheet-sprig'), title: q('.sheet-head .sheet-title'), close: q('.sheet-head [data-close]') }; });
+        if (!r.sprig || !r.sprig.width) return `no sprig ${JSON.stringify(r)}`;
+        if (overlaps(r.sprig, r.title) || overlaps(r.sprig, r.close)) return `overlap ${JSON.stringify(r)}`;
+      });
+      await check(6, `${tag} sheet stays readable`, async () => {
+        const a = await alphaOf(page, 'dialog.sheet[open]'); if (a !== 1) return `sheet alpha ${a}`;
+        for (const sel of ['.profile-name', '.facts dt']) { const c = await contrast(page, sel); if (c.missing) return `${sel} missing`; if (c.ratio < 4.5) return `${sel} ${c.ratio.toFixed(2)}`; }
+      });
+      await check(6, `${tag} no console errors`, async () => page.errors.length ? page.errors.join(' | ') : true);
+      await page.context().close();
+    }
+  }
+  await check(6, 'offline list', async () => {
+    const t = fs.readFileSync(path.join(APP_DIR, 'sw.js'), 'utf8');
+    if (!t.includes('garden.js') || !t.includes('soon-family-v3')) return 'sw.js missing garden.js or v3';
+    if (!/backdrop-portrait\.webp/.test(t)) return 'sw.js missing paintings';
+  });
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   const byTask = {};

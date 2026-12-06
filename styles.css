@@ -261,7 +261,7 @@ ul { padding: 0; list-style: none; }
 
 /* People view */
 
-.people-controls { position: sticky; top: var(--top); z-index: 5; background: var(--paper); padding: 10px 14px 6px; display: grid; gap: 10px; max-width: 720px; margin: 0 auto; }
+.people-controls { position: sticky; top: var(--top); z-index: 5; background: var(--paper-glass); padding: 10px 14px 6px; display: grid; gap: 10px; max-width: 720px; margin: 0 auto; }
 .searchbox { position: relative; display: flex; align-items: center; }
 .searchbox > .icon { position: absolute; left: 12px; color: var(--stone); pointer-events: none; }
 .searchbox input {
@@ -304,7 +304,7 @@ ul { padding: 0; list-style: none; }
 /* ---------- Tree ---------- */
 
 .view-tree { display: flex; flex-direction: column; height: calc(100dvh - var(--top) - var(--tab)); }
-.view-tree .chips { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper); }
+.view-tree .chips { padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--paper-glass); }
 .tree-stage {
     position: relative; flex: 1; overflow: hidden; touch-action: none; cursor: grab;
 }
@@ -608,3 +608,7 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
     50% { opacity: 1; }
     100% { transform: translate3d(26px, -18px, 0); opacity: 0.1; }
 }
+
+/* A small bluebell in the corner of every sheet. The sheet itself stays solid. */
+.sheet-sprig { flex: none; width: 30px; height: 40px; display: block; opacity: 0.9; pointer-events: none; }
+.sheet-sprig svg { display: block; width: 100%; height: 100%; }

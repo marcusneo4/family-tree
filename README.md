@@ -21,9 +21,19 @@ Everything is stored only in this browser (`localStorage`). Edits are not shared
 
 ## Files
 - `photos.js`: face position for each photo in `Family pics`
+- `garden.js`: the garden behind the app (plants, painting loader, petals, fireflies)
 - `core.js`: data, tree logic, kinship, editing (no DOM)
 - `app.js`: interface
 - `styles.css`, `index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`
 
+## Garden
+The background is a painted storybook garden, drawn in layers behind the app:
+- `garden/backdrop-portrait.webp` (phones held upright), `garden/backdrop-landscape.webp` (wide screens), `garden/tree-landscape.webp` (behind the Tree tab). Each is a WebP under 90 KB, 300 KB in total.
+- A soft wash over the painting keeps the middle calm so text stays easy to read.
+- `garden.js` draws the swaying plants in the corners, drifts petals by day and fireflies at night, and pauses when the tab is hidden. Reduced motion turns it all still.
+- Dark mode (or "Auto" on a phone in dark mode) dims the painting into a night garden.
+
+To change a painting, save a new WebP under the same name in `garden/`. The site works without the paintings: you get the wash and the plants only.
+
 ## Tests
-`node tests/core.test.js`, or open `test-runner.html` over http.
+`node tests/core.test.js`, or open `test-runner.html` over http. The garden checks (`tests/ui/garden.check.js`) need Playwright and the site served over http; see the top of that file.

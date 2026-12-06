@@ -219,6 +219,7 @@
         else window.addEventListener('load', start);
     }
 
+    window.sprigSvg = sprigSvg;
     window.GARDEN_SPRIGS = GARDEN_SPRIGS;
     window.renderPlants = renderPlants;
     window.setGardenPaused = setGardenPaused;

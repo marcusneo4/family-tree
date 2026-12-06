@@ -1,9 +1,11 @@
 /* Offline support: keep the app files and any family photos that have been viewed. */
-const VERSION = 'soon-family-v2';
-const APP_FILES = ['./', 'index.html', 'styles.css', 'photos.js', 'core.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+const VERSION = 'soon-family-v3';
+const APP_FILES = ['./', 'index.html', 'styles.css', 'photos.js', 'garden.js', 'core.js', 'app.js', 'icon.svg', 'manifest.webmanifest'];
+// The paintings are optional: the app works without them, so a missing file must not stop the install.
+const ART_FILES = ['garden/backdrop-portrait.webp', 'garden/backdrop-landscape.webp', 'garden/tree-landscape.webp'];
 
 self.addEventListener('install', event => {
-    event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(APP_FILES)).then(() => self.skipWaiting()));
+    event.waitUntil(caches.open(VERSION).then(cache => cache.addAll(APP_FILES).then(() => Promise.all(ART_FILES.map(f => cache.add(f).catch(() => null))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', event => {

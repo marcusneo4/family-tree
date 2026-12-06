@@ -894,7 +894,8 @@ function closeAllDialogs() {
 }
 
 function sheetHead(title, extra = '') {
-    return `<div class="sheet-head"><h2 class="sheet-title">${title}</h2>${extra}<button type="button" class="icon-btn" data-close aria-label="Close">${icon('close')}</button></div>`;
+    const sprig = typeof sprigSvg === 'function' ? `<span class="sheet-sprig" aria-hidden="true">${sprigSvg('bluebell')}</span>` : '';
+    return `<div class="sheet-head"><h2 class="sheet-title">${title}</h2>${sprig}${extra}<button type="button" class="icon-btn" data-close aria-label="Close">${icon('close')}</button></div>`;
 }
 
 let confirmResolve = null;
