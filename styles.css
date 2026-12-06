@@ -25,6 +25,10 @@
     --sky-bottom: #F3F3E6;
     --b0: #E0612F; --b1: #D99A1F; --b2: #96A52A; --b3: #1F9E78; --b4: #1997A6; --b5: #2D84C8;
     --b6: #5363C9; --b7: #8656BF; --b8: #B84C97; --b9: #D84A68; --b10: #B56B3B; --b11: #4E9E4A;
+    --paper-glass: rgba(255, 253, 246, 0.9);
+    --wash-centre: rgba(247, 246, 232, 0.72);
+    --wash-edge: rgba(247, 246, 232, 0.12);
+    --garden-night: rgba(10, 18, 30, 0);
     --toast-bg: #1E2620;
     --toast-fg: #F2F5F1;
     --toast-accent: #9BE3B6;
@@ -41,6 +45,7 @@
     --jade: #2F8660; --jade-text: #7BD3A6; --jade-ink: #C4EED8; --jade-soft: #22382D; --seal: #C9443A; --danger: #FF8A80;
     --bark: #9C7550; --leaf: #5FA25A; --ground: #26341F; --sky-top: #132026; --sky-bottom: #171D17;
     --toast-bg: #E8EDE9; --toast-fg: #141A16; --toast-accent: #2D6E4E; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55);
     color-scheme: dark;
 }
 
@@ -50,6 +55,7 @@
         --jade: #2F8660; --jade-text: #7BD3A6; --jade-ink: #C4EED8; --jade-soft: #22382D; --seal: #C9443A; --danger: #FF8A80;
         --bark: #9C7550; --leaf: #5FA25A; --ground: #26341F; --sky-top: #132026; --sky-bottom: #171D17;
         --toast-bg: #E8EDE9; --toast-fg: #141A16; --toast-accent: #2D6E4E; --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        --paper-glass: rgba(29, 37, 32, 0.9); --wash-centre: rgba(16, 22, 18, 0.72); --wash-edge: rgba(16, 22, 18, 0.2); --garden-night: rgba(10, 18, 40, 0.55);
         color-scheme: dark;
     }
 }
@@ -112,7 +118,7 @@ ul { padding: 0; list-style: none; }
 .topbar {
     position: sticky; top: 0; z-index: 30; height: var(--top);
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 0 10px 0 14px; background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 0 10px 0 14px; background: var(--paper-glass); border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .brand-name { font: 700 20px/1 var(--serif); white-space: nowrap; }
@@ -124,7 +130,7 @@ ul { padding: 0; list-style: none; }
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
     display: grid; grid-template-columns: repeat(3, 1fr);
     padding-bottom: env(safe-area-inset-bottom);
-    background: var(--card); border-top: 1px solid var(--line);
+    background: var(--paper-glass); border-top: 1px solid var(--line);
 }
 .tab {
     position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
@@ -210,7 +216,8 @@ ul { padding: 0; list-style: none; }
 
 .focus-card {
     margin-top: 20px; padding: 14px 18px 18px; border-radius: 22px;
-    background: linear-gradient(color-mix(in oklab, var(--c) 16%, var(--card)) 0 66px, var(--card) 66px);
+    background-color: var(--paper-glass);
+    background-image: linear-gradient(color-mix(in oklab, var(--c) 16%, transparent) 0 66px, transparent 66px);
     border: 1px solid color-mix(in oklab, var(--c) 35%, var(--line));
     box-shadow: 0 14px 30px -20px color-mix(in oklab, var(--c) 70%, transparent);
 }
@@ -241,7 +248,7 @@ ul { padding: 0; list-style: none; }
 .tile {
     display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
     min-height: 44px; padding: 14px 6px 12px; color: inherit; border-radius: 16px;
-    background: color-mix(in oklab, var(--c, var(--jade)) 8%, var(--card));
+    background: color-mix(in oklab, var(--c, var(--jade)) 8%, var(--paper-glass));
     border: 1px solid color-mix(in oklab, var(--c, var(--jade)) 28%, var(--line));
     transition: transform 0.12s ease;
 }
@@ -274,7 +281,7 @@ ul { padding: 0; list-style: none; }
 }
 .count-line { color: var(--stone); font-size: 14px; }
 
-.people-list { margin: 8px auto 0; max-width: 692px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+.people-list { margin: 8px auto 0; max-width: 692px; background: var(--paper-glass); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
 @media (max-width: 720px) { .people-list { margin-left: 14px; margin-right: 14px; } }
 .people-list > li:last-child .row { border-bottom: 0; }
 .letter { padding: 6px 14px; background: var(--paper-2); color: var(--stone); font: 700 13px/1.4 var(--serif); }
@@ -282,7 +289,7 @@ ul { padding: 0; list-style: none; }
 
 .row {
     display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 8px 14px;
-    border: 0; border-bottom: 1px solid var(--line); background: var(--card); color: inherit; text-align: left;
+    border: 0; border-bottom: 1px solid var(--line); background: transparent; color: inherit; text-align: left;
 }
 .row-main { flex: 1; min-width: 0; display: grid; }
 .row-name { font: 600 16px/1.25 var(--serif); overflow-wrap: anywhere; }
@@ -520,4 +527,25 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
 
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+
+/* ---------- Garden: a painted storybook backdrop behind everything ---------- */
+
+.garden { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--paper); }
+.garden-backdrop {
+    position: absolute; inset: 0; background-color: var(--paper);
+    background-image: var(--garden-image, none); background-size: cover; background-position: center bottom;
+    opacity: 0; transition: opacity 0.8s ease;
+}
+.garden-backdrop.has-painting { opacity: 1; }
+.garden-wash {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 90% 70% at 50% 45%, var(--wash-centre) 0%, var(--wash-centre) 38%, var(--wash-edge) 100%);
+}
+.garden::after { content: ""; position: absolute; inset: 0; background: var(--garden-night); transition: background 0.8s ease; }
+.garden-plants { position: absolute; inset: 0; }
+
+@supports (backdrop-filter: blur(1px)) {
+    .topbar, .tabbar, .focus-card, .people-list { backdrop-filter: blur(6px) saturate(1.1); -webkit-backdrop-filter: blur(6px) saturate(1.1); }
 }
