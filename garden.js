@@ -215,6 +215,11 @@
                 else if (mq.addListener) mq.addListener(loadBackdrop);
             }
         };
+        var resizeTimer = null;
+        window.addEventListener('resize', function () {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(function () { renderPlants(document.getElementById('gardenPlants')); }, 250);
+        });
         if (document.readyState === 'complete') start();
         else window.addEventListener('load', start);
     }

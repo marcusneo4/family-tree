@@ -7,7 +7,7 @@
     --paper-2: #E6EADF;
     --card: #FFFFFF;
     --ink: #1E2620;
-    --stone: #58615A;
+    --stone: #46504A;
     --line: #DBE0D4;
     --line-strong: #8D978F;
     --jade: #2D6E4E;
@@ -27,8 +27,8 @@
     --b6: #5363C9; --b7: #8656BF; --b8: #B84C97; --b9: #D84A68; --b10: #B56B3B; --b11: #4E9E4A;
     --grass: #98C283;
     --paper-glass: rgba(255, 253, 246, 0.9);
-    --wash-centre: rgba(247, 246, 232, 0.72);
-    --wash-edge: rgba(247, 246, 232, 0.12);
+    --wash-centre: rgba(247, 246, 232, 0.78);
+    --wash-edge: rgba(247, 246, 232, 0.62);
     --garden-night: rgba(10, 18, 30, 0);
     --toast-bg: #1E2620;
     --toast-fg: #F2F5F1;
@@ -525,6 +525,7 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
     .main { padding: 0; min-height: 0; }
     .view[hidden] { display: none !important; }
     body.is-printing .view-tree { height: auto; }
+    body.is-printing .garden, body.is-printing .tree-scenery { display: none !important; }
     body.is-printing .tree-stage { height: var(--print-h); overflow: visible; background: #fff; }
     body.is-printing .tree-canvas { transform: scale(var(--print-scale)) !important; transform-origin: 0 0; padding: 0; }
     .t-knot, .t-bud { display: none !important; }
@@ -552,9 +553,7 @@ dialog.sheet-small { margin: auto; width: calc(100% - 32px); max-width: 400px; b
 .garden::after { content: ""; position: absolute; inset: 0; background: var(--garden-night); transition: background 0.8s ease; }
 .garden-plants { position: absolute; inset: 0; }
 
-@supports (backdrop-filter: blur(1px)) {
-    .topbar, .tabbar, .focus-card, .people-list { backdrop-filter: blur(6px) saturate(1.1); -webkit-backdrop-filter: blur(6px) saturate(1.1); }
-}
+/* No backdrop blur: it would be recomputed every frame under the drifting petals and swaying plants. */
 
 /* Plants: watercolour sprigs in the corners, swaying a degree or two */
 .garden-defs { position: absolute; width: 0; height: 0; }

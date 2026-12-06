@@ -294,6 +294,51 @@ async function check(task, name, fn) {
     if (!/backdrop-portrait\.webp/.test(t)) return 'sw.js missing paintings';
   });
 
+  // ---------------- Final review fixes ----------------
+  {
+    const vp = VIEWPORTS[3];
+    await check(7, 'print hides garden', async () => {
+      const page = await newPage(browser, vp, { url: BASE + '#tree' });
+      try {
+        await page.emulateMedia({ media: 'print' }); await page.evaluate(() => document.body.classList.add('is-printing'));
+        const r = await page.evaluate(() => [document.querySelector('.garden'), document.querySelector('.tree-scenery')].map(e => getComputedStyle(e).display));
+        if (r.some(d => d !== 'none')) return `display ${r}`;
+      } finally { await page.context().close(); }
+    });
+    await check(7, 'edge text stays AA over foliage', async () => {
+      const page = await newPage(browser, VIEWPORTS[0], {});
+      try {
+        const r = await page.evaluate(() => {
+          const cs = getComputedStyle(document.documentElement); const px = v => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.fillStyle = v.trim(); x.fillRect(0, 0, 1, 1); const d = x.getImageData(0, 0, 1, 1).data; return [d[0], d[1], d[2], d[3] / 255]; };
+          const edge = px(cs.getPropertyValue('--wash-edge')), stone = px(cs.getPropertyValue('--stone')); const foliage = [127, 174, 116];
+          const bg = [0, 1, 2].map(k => edge[k] * edge[3] + foliage[k] * (1 - edge[3]));
+          const L = ([r, g, b]) => { const f = v => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+          const a = L(bg) + 0.05, b = L(stone) + 0.05; return Math.max(a, b) / Math.min(a, b);
+        });
+        if (r < 4.5) return `stone over edge wash ${r.toFixed(2)}`;
+      } finally { await page.context().close(); }
+    });
+    await check(7, 'no blur behind animation', async () => {
+      const page = await newPage(browser, vp, {});
+      try {
+        const r = await page.evaluate(() => ['.topbar', '.tabbar', '.focus-card', '.people-list', '.people-controls'].map(s => { const e = document.querySelector(s); return e ? getComputedStyle(e).backdropFilter : 'none'; }));
+        if (r.some(v => v !== 'none')) return JSON.stringify(r);
+      } finally { await page.context().close(); }
+    });
+    await check(7, 'plants redraw on resize', async () => {
+      const page = await newPage(browser, vp, {});
+      try {
+        const before = await page.evaluate(() => document.querySelectorAll('.sprig[data-anchor="bottom"]').length);
+        await page.setViewportSize({ width: 600, height: 900 }); await page.waitForTimeout(700);
+        const after = await page.evaluate(() => ({ b: document.querySelectorAll('.sprig[data-anchor="bottom"]').length, n: document.querySelectorAll('.sprig').length }));
+        if (before < 1 || after.b !== 0 || after.n < 1) return `before ${before} after ${JSON.stringify(after)}`;
+        await page.setViewportSize({ width: 1280, height: 800 }); await page.waitForTimeout(700);
+        const back = await page.evaluate(() => document.querySelectorAll('.sprig[data-anchor="bottom"]').length);
+        if (back !== before) return `back ${back} vs ${before}`;
+      } finally { await page.context().close(); }
+    });
+  }
+
   await browser.close();
   const failed = results.filter(r => !r.ok);
   const byTask = {};
